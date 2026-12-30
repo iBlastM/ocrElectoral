@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="es-MX" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Página de pruebas del servicio electoral-ocr-service: lectura OCR de INE/IFE, cruce MRZ, cotejo facial y prueba de vida.">
+  <meta name="color-scheme" content="light dark">
+  <title>Metrix · Laboratorio OCR y Cotejo</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-bg" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#credencial" aria-label="Metrix · Laboratorio OCR y Cotejo">
+        <span class="brand-mark" aria-hidden="true">MX</span>
+        <span class="brand-text">
+          <strong>METRIX</strong>
+          <small>Laboratorio OCR · Cotejo facial</small>
+        </span>
+      </a>
+
+      <nav class="tabs" role="tablist" aria-label="Módulos de prueba">
+        <button class="tab-btn is-active" role="tab" id="tabbtn-credencial" aria-controls="tab-credencial" aria-selected="true" data-tab="credencial" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="1.6"/><path d="M11.5 9.5h6M11.5 12.5h6M6 15.8h12"/></svg>
+          Credencial
+        </button>
+        <button class="tab-btn" role="tab" id="tabbtn-cotejo" aria-controls="tab-cotejo" aria-selected="false" data-tab="cotejo" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.4"/><path d="M5.2 19.2c.8-3 3.4-4.7 6.8-4.7s6 1.7 6.8 4.7"/><path d="M4 4l2 2M20 4l-2 2"/></svg>
+          Cotejo facial
+        </button>
+        <button class="tab-btn" role="tab" id="tabbtn-verificacion" aria-controls="tab-verificacion" aria-selected="false" data-tab="verificacion" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.3-2.8 7.8-7 9.5-4.2-1.7-7-5.2-7-9.5V6l7-3z"/><path d="M8.8 12l2.2 2.2 4.3-4.4"/></svg>
+          Verificación
+        </button>
+        <button class="tab-btn" role="tab" id="tabbtn-ajustes" aria-controls="tab-ajustes" aria-selected="false" data-tab="ajustes" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 00-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 00-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 005.5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 002 1.2l.4 2.7h4l.4-2.7a7 7 0 002-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg>
+          Ajustes
+        </button>
+      </nav>
+
+      <div class="top-actions">
+        <button id="statusPill" class="status-pill status-idle" type="button" title="Estado de la conexión con la API">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="statusText">Sin comprobar</span>
+        </button>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Cambiar tema claro/oscuro" title="Cambiar tema">
+          <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+          <svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.3A8.6 8.6 0 019.7 3.5 8.6 8.6 0 1020.5 14.3z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ============================== CREDENCIAL ============================== -->
+    <section id="tab-credencial" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-credencial">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow">MÓDULO 01 · OCR</span>
+          <h1>Lectura de credencial</h1>
+          <p>Sube o captura el frente (y el reverso si quieres validar la MRZ). El servicio devuelve los campos con
+            confianza, baja certeza, validaciones, bloqueos y cruce frente ↔ MRZ.</p>
+        </div>
+        <div class="head-badges">
+          <span class="pill pill-blue mono">POST /v1/credencial/leer</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="stack">
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>Imágenes de la credencial</h2>
+                <p class="muted">JPEG, PNG o WebP · máx. 10 MB por imagen · se recomprimen en el navegador para cuidar el límite de Vercel (4.5 MB por solicitud).</p>
+              </div>
+            </div>
+
+            <div class="uploads-2">
+              <div class="upload" data-upload="frente" data-maxmb="10" data-camera="environment">
+                <div class="upload-head">
+                  <span class="upload-title">Frente <span class="req">*</span></span>
+                  <span class="upload-tag">obligatorio</span>
+                </div>
+                <div class="dropzone" data-drop tabindex="0" role="button" aria-label="Subir imagen del frente de la credencial">
+                  <input type="file" accept="image/jpeg,image/png,image/webp" hidden>
+                  <div class="dz-empty">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="1.6"/><path d="M11.5 9.5h6M11.5 12.5h6M6 15.8h12"/></svg>
+                    <strong>Arrastra o selecciona el frente</strong>
+                    <span class="muted">JPEG, PNG o WebP</span>
+                  </div>
+                  <div class="dz-filled hidden">
+                    <img alt="Vista previa del frente de la credencial">
+                    <div class="dz-meta">
+                      <strong class="dz-name"></strong>
+                      <span class="dz-detail"></span>
+                    </div>
+                  </div>
+                </div>
+                <div class="upload-tools">
+                  <button type="button" class="btn btn-ghost btn-sm" data-act="pick">Elegir archivo</button>
+                  <button type="button" class="btn btn-ghost btn-sm" data-act="camera">Usar cámara</button>
+                  <button type="button" class="btn btn-ghost btn-sm hidden" data-act="clear">Quitar</button>
+                </div>
+                <p class="field-error hidden"></p>
+              </div>
+
+              <div class="upload" data-upload="reverso" data-maxmb="10" data-camera="environment">
+                <div class="upload-head">
+                  <span class="upload-title">Reverso <span class="opt">(opcional)</span></span>
+                  <span class="upload-tag upload-tag-soft">MRZ solo validación</span>
+                </div>
+                <div class="dropzone" data-drop tabindex="0" role="button" aria-label="Subir imagen del reverso de la credencial">
+                  <input type="file" accept="image/jpeg,image/png,image/webp" hidden>
+                  <div class="dz-empty">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5.5A2.5 2.5 0 016.5 3H8M16 3h1.5A2.5 2.5 0 0120 5.5V7M20 17v1.5a2.5 2.5 0 01-2.5 2.5H16M8 21H6.5A2.5 2.5 0 014 18.5V17"/><path d="M7 9h10M7 12h10M7 15h6"/></svg>
+                    <strong>Arrastra o selecciona el reverso</strong>
+                    <span class="muted">Necesario si eliges «Frente y reverso»</span>
+                  </div>
+                  <div class="dz-filled hidden">
+                    <img alt="Vista previa del reverso de la credencial">
+                    <div class="dz-meta">
+                      <strong class="dz-name"></strong>
+                      <span class="dz-detail"></span>
+                    </div>
+                  </div>
+                </div>
+                <div class="upload-tools">
+                  <button type="button" class="btn btn-ghost btn-sm" data-act="pick">Elegir archivo</button>
+                  <button type="button" class="btn btn-ghost btn-sm" data-act="camera">Usar cámara</button>
+                  <button type="button" class="btn btn-ghost btn-sm hidden" data-act="clear">Quitar</button>
+                </div>
+                <p class="field-error hidden"></p>
+              </div>
+            </div>
+
+            <div class="notice">
+              <strong>La MRZ solo valida.</strong> Si el frente no trae un campo o lo trae con baja confianza, el campo
+              queda faltante para captura manual; la MRZ nunca lo completa ni lo reemplaza.
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div><h2>Parámetros de lectura</h2></div>
+              <button type="button" class="link-btn" id="btnResetLectura">Restablecer</button>
+            </div>
+            <div class="form-grid">
+              <label class="field">
+                <span>Lados</span>
+                <select id="lectLados">
+                  <option value="frente">Solo frente</option>
+                  <option value="frente_y_reverso">Frente y reverso (MRZ)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Umbral de confianza <output id="lectUmbralOut" class="mono">0.85</output></span>
+                <input type="range" id="lectUmbral" min="0" max="1" step="0.01" value="0.85">
+              </label>
+              <label class="field">
+                <span>Fecha de referencia</span>
+                <input type="date" id="lectFechaRef">
+              </label>
+              <label class="field">
+                <span>Día D</span>
+                <input type="date" id="lectDiaD" value="2027-06-06">
+              </label>
+              <label class="field">
+                <span>Edad mínima</span>
+                <input type="number" id="lectEdadMin" min="0" max="120" step="1" value="18">
+              </label>
+            </div>
+            <div class="actions-row">
+              <button type="button" class="btn btn-primary btn-lg" id="btnLeer">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5.5A2.5 2.5 0 016.5 3H8M16 3h1.5A2.5 2.5 0 0120 5.5V7M20 17v1.5a2.5 2.5 0 01-2.5 2.5H16M8 21H6.5A2.5 2.5 0 014 18.5V17"/><path d="M8 12h8M12 8v8"/></svg>
+                Leer credencial
+              </button>
+              <button type="button" class="btn btn-ghost" id="btnLimpiarLectura">Limpiar</button>
+              <span class="spinner hidden" id="spinnerLeer" aria-hidden="true"></span>
+            </div>
+            <div id="lecturaError"></div>
+          </section>
+        </div>
+
+        <section class="card result-card" aria-live="polite">
+          <div class="card-head">
+            <div>
+              <h2>Resultado</h2>
+              <p class="muted">Campos, confianza, validaciones y cruce con MRZ</p>
+            </div>
+          </div>
+          <div id="resultadoCredencial" class="result-empty">
+            <div class="empty-art" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="1.6"/><path d="M11.5 9.5h6M11.5 12.5h6M6 15.8h12"/></svg>
+            </div>
+            <strong>Aún no hay lectura</strong>
+            <p>Sube el frente de una INE/IFE y presiona <em>Leer credencial</em> para ver la respuesta del servicio.</p>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============================== COTEJO ============================== -->
+    <section id="tab-cotejo" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabbtn-cotejo">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow">MÓDULO 02 · COTEJO FACIAL</span>
+          <h1>Cotejo facial y prueba de vida</h1>
+          <p>Captura una ráfaga ordenada de 4 a 12 selfies realizando el reto (parpadeo o giro de cabeza) y
+            compárala contra la referencia (retrato de la INE o foto del alta).</p>
+        </div>
+        <div class="head-badges">
+          <span class="pill pill-blue mono">POST /v1/cotejo/verificar</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="stack">
+          <section class="card">
+            <div class="card-head">
+              <div><h2><span class="step">1</span> Reto de prueba de vida</h2></div>
+              <button type="button" class="link-btn" id="btnClearChallenge">Quitar reto</button>
+            </div>
+            <div class="form-grid cols-2">
+              <label class="field">
+                <span>Tipo de reto</span>
+                <select id="desafioTipo">
+                  <option value="parpadeo">Parpadeo</option>
+                  <option value="giro_cabeza">Giro de cabeza</option>
+                </select>
+              </label>
+              <div class="field align-end">
+                <button type="button" class="btn btn-secondary" id="btnDesafio">Solicitar reto firmado</button>
+              </div>
+            </div>
+            <div id="challengeBox" class="info-box muted">Sin reto activo. El reto firmado es opcional en el contrato,
+              pero en producción se recomienda exigirlo (HMAC-SHA256, TTL 120 s, un solo uso por worker).</div>
+            <label class="check">
+              <input type="checkbox" id="chkUsarToken" checked>
+              <span>Enviar <code>desafio_token</code> en la verificación si hay un reto vigente</span>
+            </label>
+            <p class="hint">La ráfaga debe mostrar la acción del reto aunque no se envíe token: abierto → cerrado → abierto
+              (parpadeo) o girar la cabeza y regresar (≥ 22°).</p>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div><h2><span class="step">2</span> Imagen de referencia</h2></div>
+              <button type="button" class="link-btn" id="btnUsarFrenteRef">Usar frente de la credencial</button>
+            </div>
+            <div class="upload" data-upload="referencia" data-maxmb="10" data-camera="user">
+              <div class="dropzone" data-drop tabindex="0" role="button" aria-label="Subir imagen de referencia">
+                <input type="file" accept="image/jpeg,image/png,image/webp" hidden>
+                <div class="dz-empty">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.4"/><path d="M5.2 19.2c.8-3 3.4-4.7 6.8-4.7s6 1.7 6.8 4.7"/></svg>
+                  <strong>Arrastra o selecciona la referencia</strong>
+                  <span class="muted">Frente de la INE o foto del alta · JPEG/PNG/WebP</span>
+                </div>
+                <div class="dz-filled hidden">
+                  <img alt="Vista previa de la imagen de referencia">
+                  <div class="dz-meta">
+                    <strong class="dz-name"></strong>
+                    <span class="dz-detail"></span>
+                  </div>
+                </div>
+              </div>
+              <div class="upload-tools">
+                <button type="button" class="btn btn-ghost btn-sm" data-act="pick">Elegir archivo</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-act="camera">Usar cámara</button>
+                <button type="button" class="btn btn-ghost btn-sm hidden" data-act="clear">Quitar</button>
+              </div>
+              <p class="field-error hidden"></p>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div><h2><span class="step">3</span> Ráfaga de selfies</h2></div>
+              <span class="pill pill-gray mono" id="selfieCountBadge">0 / 12</span>
+            </div>
+
+            <div class="selfie-cam" id="selfieCamWrap">
+              <video id="selfieVideo" playsinline autoplay muted></video>
+              <div class="cam-off" id="selfieCamOff">
+                <div class="cam-off-art" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.4"/><path d="M5.2 19.2c.8-3 3.4-4.7 6.8-4.7s6 1.7 6.8 4.7"/></svg>
+                </div>
+                <strong>Cámara apagada</strong>
+                <span class="muted">Inicia la cámara frontal para grabar la ráfaga en vivo</span>
+              </div>
+              <div class="cam-overlay hidden" id="selfieOverlay">
+                <div class="face-guide" aria-hidden="true"></div>
+                <div class="burst-count" id="burstCount" aria-live="polite"></div>
+                <div class="burst-msg" id="burstMsg"></div>
+                <div class="burst-progress"><div class="burst-progress-bar" id="burstProgressBar"></div></div>
+              </div>
+            </div>
+            <div id="selfieCamError"></div>
+
+            <div class="actions-row wrap">
+              <button type="button" class="btn btn-secondary" id="btnCamStart">Iniciar cámara</button>
+              <button type="button" class="btn btn-ghost" id="btnCamStop" disabled>Detener</button>
+              <label class="field inline">
+                <span>Frames</span>
+                <input type="number" id="burstFrames" min="4" max="12" step="1" value="10">
+              </label>
+              <button type="button" class="btn btn-primary" id="btnBurst" disabled>Capturar ráfaga</button>
+            </div>
+            <p class="hint" id="burstHint">Pulsa <em>Capturar ráfaga</em> y, tras la cuenta regresiva (3·2·1), realiza el reto frente a la cámara:
+              parpadea una vez o gira la cabeza a un lado y regrésala de frente (≥ 22°).</p>
+
+            <div class="selfie-upload-row">
+              <button type="button" class="btn btn-ghost btn-sm" id="btnPickSelfies">Subir ráfaga desde archivos</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnClearSelfies">Quitar selfies</button>
+              <input type="file" id="fileSelfies" accept="image/jpeg,image/png,image/webp" multiple hidden>
+            </div>
+            <div class="thumbs" id="selfieThumbs" aria-label="Frames de la ráfaga"></div>
+            <div id="selfieError"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div><h2><span class="step">4</span> Parámetros de cotejo</h2></div>
+            </div>
+            <div class="form-grid">
+              <label class="check full">
+                <input type="checkbox" id="cotActivo" checked>
+                <span><strong>Cotejo activo</strong> <small class="muted">— si se desactiva, la respuesta es <code>omitido</code></small></span>
+              </label>
+              <label class="field">
+                <span>Umbral alto</span>
+                <input type="number" id="cotUmbralAlto" min="0" max="100" step="1" value="85">
+              </label>
+              <label class="field">
+                <span>Umbral medio</span>
+                <input type="number" id="cotUmbralMedio" min="0" max="100" step="1" value="70">
+              </label>
+              <label class="field">
+                <span>Acción si banda baja</span>
+                <select id="cotAccionBajo">
+                  <option value="en_revision">en_revision</option>
+                  <option value="impedir_alta">impedir_alta</option>
+                </select>
+              </label>
+            </div>
+            <div class="actions-row">
+              <button type="button" class="btn btn-primary btn-lg" id="btnVerificarCotejo">Verificar cotejo</button>
+              <button type="button" class="btn btn-ghost" id="btnLimpiarCotejo">Limpiar</button>
+              <span class="spinner hidden" id="spinnerCotejo" aria-hidden="true"></span>
+            </div>
+            <div id="cotejoError"></div>
+          </section>
+        </div>
+
+        <section class="card result-card" aria-live="polite">
+          <div class="card-head">
+            <div>
+              <h2>Resultado del cotejo</h2>
+              <p class="muted">Prueba de vida, similitud, puntaje y banda</p>
+            </div>
+          </div>
+          <div id="resultadoCotejo" class="result-empty">
+            <div class="empty-art" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.4"/><path d="M5.2 19.2c.8-3 3.4-4.7 6.8-4.7s6 1.7 6.8 4.7"/></svg>
+            </div>
+            <strong>Aún no hay cotejo</strong>
+            <p>Agrega una referencia y una ráfaga de 4–12 selfies; luego presiona <em>Verificar cotejo</em>.</p>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============================== VERIFICACIÓN ============================== -->
+    <section id="tab-verificacion" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabbtn-verificacion">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow">MÓDULO 03 · FLUJO COMPLETO</span>
+          <h1>Verificación completa</h1>
+          <p>Un solo request: lectura de credencial + cotejo facial, con un <code>verificacion_id</code> común y un
+            único slot de inferencia.</p>
+        </div>
+        <div class="head-badges">
+          <span class="pill pill-blue mono">POST /v1/verificacion</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <section class="card">
+          <div class="card-head">
+            <div><h2>Resumen de la petición</h2><p class="muted">Reutiliza las imágenes y parámetros de los módulos anteriores; el frente se usa como referencia facial.</p></div>
+          </div>
+          <div id="compositeSummary" class="summary-list"></div>
+          <div class="notice">
+            Para cambiar las imágenes o parámetros vuelve a <strong>Credencial</strong> o <strong>Cotejo facial</strong>.
+            El cotejo se incluye según <code>cotejo_activo</code>; si está activo se requieren 4–12 selfies y el
+            <strong>frente de la credencial</strong> se usa como imagen de referencia facial. La referencia del módulo
+            Cotejo solo se usa en el cotejo individual.
+          </div>
+          <details class="raw">
+            <summary>Parámetros que se enviarán</summary>
+            <pre id="compositeParams"></pre>
+          </details>
+          <div class="actions-row">
+            <button type="button" class="btn btn-primary btn-lg" id="btnVerificacion">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.3-2.8 7.8-7 9.5-4.2-1.7-7-5.2-7-9.5V6l7-3z"/><path d="M8.8 12l2.2 2.2 4.3-4.4"/></svg>
+              Ejecutar verificación completa
+            </button>
+            <span class="spinner hidden" id="spinnerVerif" aria-hidden="true"></span>
+          </div>
+          <div id="verificacionError"></div>
+        </section>
+
+        <section class="card result-card" aria-live="polite">
+          <div class="card-head">
+            <div>
+              <h2>Resultado compuesto</h2>
+              <p class="muted">Credencial + cotejo con el mismo identificador</p>
+            </div>
+          </div>
+          <div id="resultadoVerificacion" class="result-empty">
+            <div class="empty-art" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.3-2.8 7.8-7 9.5-4.2-1.7-7-5.2-7-9.5V6l7-3z"/><path d="M8.8 12l2.2 2.2 4.3-4.4"/></svg>
+            </div>
+            <strong>Listo para verificar</strong>
+            <p>Completa los datos en Credencial y Cotejo facial (o solo Credencial si desactivas el cotejo) y ejecuta la
+              verificación compuesta.</p>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============================== AJUSTES ============================== -->
+    <section id="tab-ajustes" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabbtn-ajustes">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow">CONFIGURACIÓN</span>
+          <h1>Conexión y ajustes</h1>
+          <p>Configura la URL del servicio y la clave compartida. Esta página no tiene backend propio: llama directo a
+            la API desde tu navegador.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <section class="card">
+          <div class="card-head">
+            <div><h2>Conexión al servicio</h2></div>
+            <span class="pill pill-gray" id="cfgSavedPill">Solo en este navegador</span>
+          </div>
+          <div class="stack-sm">
+            <label class="field">
+              <span>URL base de la API</span>
+              <input type="url" id="cfgUrl" placeholder="https://metrix-ocr-test.vercel.app  o  http://127.0.0.1:8099" autocomplete="off" spellcheck="false">
+              <small class="hint">En GitHub Pages se usa por defecto <code>https://metrix-ocr-test.vercel.app</code>. En local se usa <code>http://127.0.0.1:8099</code>. Sin barra final.</small>
+            </label>
+            <label class="field">
+              <span>Cabecera <code>X-API-Key</code></span>
+              <div class="input-row">
+                <input type="password" id="cfgKey" placeholder="Secreto compartido con el backend" autocomplete="off" spellcheck="false">
+                <button type="button" class="btn btn-ghost btn-sm" id="btnToggleKey">Mostrar</button>
+              </div>
+              <small class="hint">Se guarda solo en <code>localStorage</code> de este navegador. No publiques claves reales en el repositorio. En local con <code>OCR_ENV=dev</code> y <code>OCR_API_KEY=dev</code> escribe <code>dev</code>.</small>
+            </label>
+          </div>
+          <div class="actions-row">
+            <button type="button" class="btn btn-primary" id="btnGuardarCfg">Guardar configuración</button>
+            <button type="button" class="btn btn-secondary" id="btnProbarConexion">Probar conexión</button>
+            <span class="spinner hidden" id="spinnerConn" aria-hidden="true"></span>
+          </div>
+          <div id="connError"></div>
+          <div id="connResult"></div>
+        </section>
+
+        <div class="stack">
+          <section class="card">
+            <div class="card-head"><div><h2>Publicación en GitHub Pages</h2></div></div>
+            <ul class="bullets">
+              <li>Sube el contenido de esta carpeta tal cual (es HTML/CSS/JS estático, sin build ni dependencias externas).</li>
+              <li>En GitHub Pages la URL ya apunta a <code>https://metrix-ocr-test.vercel.app</code>. Solo escribe la
+                <code>X-API-Key</code> en este panel; queda guardada en este navegador.</li>
+              <li>El servicio en Vercel admite ~4.5 MB por solicitud. La página recomprime las imágenes en el navegador
+                antes de enviarlas para respetar ese límite.</li>
+              <li>La primera petición tras un rato sin uso puede tardar más: Vercel enciende la función y carga los
+                modelos de OCR, rostro y prueba de vida.</li>
+              <li>La API key no se incluye en el código ni se sube al repositorio.</li>
+              <li>Las imágenes se procesan en memoria del navegador y se envían únicamente a la URL de API configurada;
+                no se guardan en almacenamiento local ni se registran en la página.</li>
+            </ul>
+          </section>
+          <section class="card">
+            <div class="card-head"><div><h2>Endpoints de prueba</h2></div></div>
+            <ul class="endpoints">
+              <li><code>GET /health</code><span>Proceso vivo, motores y versión</span></li>
+              <li><code>GET /ready</code><span>200 solo con todos los modelos cargados</span></li>
+              <li><code>POST /v1/credencial/leer</code><span>Frente + reverso opcional (MRZ)</span></li>
+              <li><code>POST /v1/cotejo/desafio</code><span>Reto firmado HMAC (TTL 120 s)</span></li>
+              <li><code>POST /v1/cotejo/verificar</code><span>Vida activa + similitud facial</span></li>
+              <li><code>POST /v1/verificacion</code><span>Credencial + cotejo en una llamada</span></li>
+              <li><code>GET /docs</code><span>Swagger UI del servicio</span></li>
+            </ul>
+            <div class="notice notice-soft">
+              <strong>Límites del servicio:</strong> credencial/referencia ≤ 10 MB (JPEG/PNG/WebP), selfies ≤ 3 MB c/u,
+              4–12 frames, total ≤ 50 MB. Lado mayor de OCR ≤ 1600 px. En Vercel cada solicitud admite ~4.5 MB: la página
+              reduce y recomprime las imágenes automáticamente antes de enviarlas.
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span><strong>METRIX</strong> · Página de pruebas OCR &amp; Cotejo</span>
+      <span class="muted">Las imágenes se envían solo al servicio configurado · Sin persistencia · <a href="./Guia_Pagina_Pruebas.pdf" target="_blank" rel="noopener">Guía en PDF</a></span>
+    </div>
+  </footer>
+
+  <!-- Modal de cámara para fotos individuales -->
+  <div id="cameraModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="cameraTitle">
+    <div class="modal-backdrop" data-close-camera></div>
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="cameraTitle">Tomar foto</h3>
+          <p class="muted" id="cameraSubtitle">Alinea la credencial dentro del recuadro y captura.</p>
+        </div>
+        <button type="button" class="icon-btn" id="btnCloseCamera" aria-label="Cerrar cámara">✕</button>
+      </div>
+      <div class="modal-video-wrap">
+        <video id="cameraVideo" playsinline autoplay muted></video>
+        <div class="cam-overlay"><div class="card-guide" id="cameraGuide" aria-hidden="true"></div></div>
+      </div>
+      <div id="cameraError"></div>
+      <div class="actions-row center">
+        <button type="button" class="btn btn-primary btn-lg" id="btnCapturePhoto">Capturar foto</button>
+        <button type="button" class="btn btn-ghost" id="btnCancelCamera">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
